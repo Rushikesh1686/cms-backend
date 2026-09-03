@@ -11,8 +11,7 @@ from sqlalchemy.orm import Session
 
 from dependencies.db import get_db
 from dependencies.auth import get_current_user, require_role
-from schemas.user import UserOut, UserCreate, UserUpdate
-from schemas.auth import RegisterIn
+from schemas.user import UserOut, UserCreate, UserUpdate, UserAdminCreate
 
 from models.user import User
 from crud.user import (
@@ -99,9 +98,9 @@ def get_user_by_user_id(
 #  ROUTE 4: Create User (PROTECTED - Stores created_by & updated_by)
 #  POST /users
 # ════════════════════════════════════════════════════════════
-@router.post("", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=UserOut, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_role(["ADMIN"]))])
 def admin_create_user(
-    user_data: RegisterIn,
+    user_data: UserAdminCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)  # 👈 Gets logged-in session!
 ):
@@ -118,7 +117,7 @@ def admin_create_user(
         username=user_data.username,
         email=user_data.email,
         hashed_password=hashed_pwd,
-        role="USER",
+        role=user_data.role,
         first_name=user_data.first_name,
         last_name=user_data.last_name,
         phone_no=user_data.phone_no,

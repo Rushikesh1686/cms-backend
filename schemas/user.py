@@ -11,6 +11,20 @@ from typing import Optional
 from pydantic import BaseModel, EmailStr, ConfigDict, computed_field
 
 
+class UserAdminCreate(BaseModel):
+    """
+    Schema used by Admins to create new user accounts via POST /users.
+    """
+    username: str
+    email: EmailStr
+    password: str
+    role: str = "USER"
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+    phone_no: Optional[str] = None
+    address: Optional[str] = None
+
+
 class UserCreate(BaseModel):
     """
     Internal schema used when instantiating new User models.

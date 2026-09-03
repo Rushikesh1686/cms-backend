@@ -14,10 +14,10 @@ from slowapi.util import get_remote_address
 from config import settings
 from dependencies.db import get_db
 from dependencies.auth import get_current_user
-from schemas.auth import RegisterIn, LoginIn, TokenResponse, RefreshTokenIn
+from schemas.auth import LoginIn, TokenResponse, RefreshTokenIn
 from schemas.user import UserOut, UserCreate
 from models.user import User
-from crud.user import get_user_by_email, get_user_by_username, create_user, get_user_by_id
+from crud.user import get_user_by_username, get_user_by_id
 from security import (
     hash_password,
     verify_password,
@@ -34,54 +34,7 @@ limiter = Limiter(key_func=get_remote_address)
 
 
 # ════════════════════════════════════════════════════════════
-#  ROUTE 1: Register User
-#  POST /auth/register
-# ════════════════════════════════════════════════════════════
-@router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
-def register(
-    user_data: RegisterIn,
-    db: Session = Depends(get_db)
-):
-    """
-    Registers a new user.
-    Validates password strength, checks email & username uniqueness,
-    hashes password with Bcrypt, and saves user to database.
-    """
-    # Step 1: Check if email is already registered
-    if get_user_by_email(db, email=user_data.email):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Email address is already registered."
-        )
-
-    # Step 2: Check if username is already taken
-    if get_user_by_username(db, username=user_data.username):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Username is already taken."
-        )
-
-    # Step 3: Hash password with Bcrypt
-    hashed_pwd = hash_password(user_data.password)
-
-    # Step 4: Create user object in DB with default USER role
-    user_in = UserCreate(
-        username=user_data.username,
-        email=user_data.email,
-        hashed_password=hashed_pwd,
-        role="USER",
-        first_name=user_data.first_name,
-        last_name=user_data.last_name,
-        phone_no=user_data.phone_no,
-        address=user_data.address
-    )
-    new_user = create_user(db, user_in=user_in)
-
-    return new_user
-
-
-# ════════════════════════════════════════════════════════════
-#  ROUTE 2: Login User
+#  ROUTE 1: Login User
 #  POST /auth/login
 # ════════════════════════════════════════════════════════════
 @router.post("/login", response_model=TokenResponse)

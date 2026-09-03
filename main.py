@@ -22,7 +22,7 @@ from routers.outward import router as outwards_router
 from routers.inward import router as inwards_router
 
 # ── Step 1: Create Database Tables ───────────────────────────
-# Reads model definitions (User) and creates tables in PostgreSQL if they do not exist
+# Reads model definitions and creates tables in PostgreSQL if they do not exist
 Base.metadata.create_all(bind=engine)
 
 # ── Step 2: Initialize FastAPI App ────────────────────────────
@@ -31,6 +31,37 @@ app = FastAPI(
     description="Production-Grade FastAPI User Authentication API with JWT Access/Refresh tokens, RBAC, and Rate Limiting",
     version="2.0.0"
 )
+
+@app.on_event("startup")
+def startup_db_seed():
+    """
+    Automated startup check: Creates initial Admin user if NeonDB is empty.
+    """
+    from database import SessionLocal
+    from models.user import User
+    from security import hash_password
+
+    db = SessionLocal()
+    try:
+        admin_exists = db.query(User).filter(User.role == "ADMIN").first()
+        if not admin_exists:
+            print("🚀 Empty database detected on NeonDB! Seeding default Admin user...")
+            default_admin = User(
+                username="admin",
+                email="admin@company.com",
+                hashed_password=hash_password("Admin@12345"),
+                role="ADMIN",
+                first_name="System",
+                last_name="Admin",
+                is_active=True
+            )
+            db.add(default_admin)
+            db.commit()
+            print("✅ Default Admin user created: admin / Admin@12345")
+    except Exception as e:
+        print(f"Startup seed notice: {e}")
+    finally:
+        db.close()
 
 # ── Step 3: Attach Rate Limiter ──────────────────────────────
 app.state.limiter = limiter
