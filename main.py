@@ -19,6 +19,7 @@ from routers.users import router as users_router
 from routers.item import router as items_router
 from routers.vendors import router as vendors_router
 from routers.outward import router as outwards_router
+from routers.inward import router as inwards_router
 
 # ── Step 1: Create Database Tables ───────────────────────────
 # Reads model definitions (User) and creates tables in PostgreSQL if they do not exist
@@ -51,6 +52,7 @@ app.include_router(users_router)
 app.include_router(items_router)
 app.include_router(vendors_router)
 app.include_router(outwards_router)
+app.include_router(inwards_router)
 
 
 # ── Step 6: Health Check Endpoint ────────────────────────────

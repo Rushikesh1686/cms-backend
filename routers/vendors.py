@@ -8,6 +8,7 @@ from crud.vendor import (
     create_vendor,
     get_vendors,
     get_vendor_by_id,
+    get_vendor_by_code,
     get_vendor_by_name,
     get_vendor_by_email,
     update_vendor,
@@ -15,7 +16,7 @@ from crud.vendor import (
     get_vendor_dropdown
 )
 
-router = APIRouter(prefix="/vendors", tags=["Vendors"]) 
+router = APIRouter(prefix="/vendors", tags=["Vendors"])
 
 
 @router.post("", response_model=VendorOut, status_code=status.HTTP_201_CREATED)
@@ -26,8 +27,14 @@ def add_new_vendor(
 ):
     """
     Creates a new Vendor.
-    Validates vendor_name and email uniqueness. Saves current_user.id in created_by and updated_by.
+    Validates vendor_code, vendor_name and email uniqueness.
     """
+    if vendor_data.vendor_code and get_vendor_by_code(db, vendor_code=vendor_data.vendor_code):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Vendor code '{vendor_data.vendor_code}' is already registered."
+        )
+
     if get_vendor_by_name(db, vendor_name=vendor_data.vendor_name):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

@@ -4,6 +4,7 @@ from schemas.user import UserCreate, UserOut, UserUpdate
 from schemas.item import ItemCreate, ItemOut, ItemUpdate, ItemDropdown
 from schemas.vendor import VendorCreate, VendorOut, VendorUpdate, VendorDropdown
 from schemas.outward import OutwardCreate, OutwardOut, OutwardUpdate, OutwardItemCreate, OutwardItemOut, OutwardItemUpdate
+from schemas.inward import InwardCreate, InwardOut, InwardUpdate, InwardItemCreate, InwardItemOut, InwardItemUpdate
 
 __all__ = [
     "RegisterIn",
@@ -26,5 +27,11 @@ __all__ = [
     "OutwardItemOut", 
     "OutwardItemUpdate",
     "VendorDropdown",
-    "ItemDropdown"
+    "ItemDropdown",
+    "InwardCreate",
+    "InwardOut", 
+    "InwardUpdate", 
+    "InwardItemCreate", 
+    "InwardItemOut", 
+    "InwardItemUpdate"
 ]

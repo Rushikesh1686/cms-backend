@@ -22,7 +22,20 @@ from crud.vendor import(
 
 from crud.outward import(
     get_outward_by_challan_no,
-    create_outward
+    create_outward,
+    get_outwards,
+    get_outward_by_id,
+    update_outward,
+    delete_outward
+)
+
+from crud.inward import(
+    get_inward_by_inward_no,
+    create_inward,
+    get_inwards,
+    get_inward_by_id,
+    update_inward,
+    delete_inward
 )
 
 __all__ = [
@@ -40,6 +53,16 @@ __all__ = [
     "update_vendor",
     "delete_vendor",
     "get_outward_by_challan_no",
-    "create_outward"
+    "create_outward",
+    "get_outwards",
+    "get_outward_by_id",
+    "update_outward",
+    "delete_outward",
+    "get_inward_by_inward_no",
+    "create_inward",
+    "get_inwards",
+    "get_inward_by_id",
+    "update_inward",
+    "delete_inward"
 ]
 
