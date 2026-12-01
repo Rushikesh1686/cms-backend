@@ -27,8 +27,8 @@ Base.metadata.create_all(bind=engine)
 
 # ── Step 2: Initialize FastAPI App ────────────────────────────
 app = FastAPI(
-    title="CMS Authentication API",
-    description="Production-Grade FastAPI User Authentication API with JWT Access/Refresh tokens, RBAC, and Rate Limiting",
+    title="Challan Management System (CMS) API",
+    description="FastAPI User Authentication API with JWT Access/Refresh tokens, RBAC, and Rate Limiting",
     version="2.0.0"
 )
 
